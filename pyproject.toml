@@ -1,9 +1,9 @@
 [project]
 name = "sermon-scripture-bot"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI Sermon Assistant for Scriptures in English and Asante Twi"
 readme = "README.md"
-requires-python = ">=3.15"
+requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
