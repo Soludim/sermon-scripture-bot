@@ -12,6 +12,8 @@ Clear matches post straight away. Less certain ones go to a reviewer with **Post
 
 Speech recognition and verse matching run on your computer, so there are no AI fees or API keys.
 
+**[▶ Watch the bot in action](bot-output.mp4)**
+
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/), a microphone or mixer feed, and a Telegram account. The commands below are for Windows PowerShell.
