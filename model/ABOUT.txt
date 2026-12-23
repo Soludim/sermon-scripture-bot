@@ -1,0 +1,3 @@
+model.onnx: all-MiniLM-L6-v2 (Apache 2.0), int8, from the npm package tryaii-minilm-int8 1.0.0
+tokenizer.json: from the npm package @xcidos/genesis-memory-model 0.1.0-alpha.1
+verses.npz: vectors computed from the KJV and the Bible in Basic English (used for matching only)

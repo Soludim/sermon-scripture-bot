@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sermon scriptures</title>
+<style>
+  :root { --night: #0a1512; --glow: #1d4438; --cream: #fbf5e6; --brass: #f0bd55; --ink: #ff7d5c; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--night); color: var(--cream); }
+  body { font-family: Georgia, "Times New Roman", serif; }
+  body.idle-mouse { cursor: none; }
+  .light {
+    position: fixed; inset: -20%;
+    background: radial-gradient(closest-side, var(--glow), transparent) 0 0 / 70% 90% no-repeat;
+    animation: drift 60s ease-in-out infinite alternate;
+  }
+  @keyframes drift { to { transform: translate(45%, 20%); } }
+  main {
+    position: fixed; inset: 7vh 7vw 11vh; display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; transform: translateY(1.5vh); transition: opacity .5s, transform .5s;
+  }
+  main.on { opacity: 1; transform: none; }
+  h1 { font-size: min(9vh, 7vw); line-height: 1.1; font-weight: 700; color: var(--brass); margin-bottom: 3.5vh; }
+  h1 small { font: 400 .36em "Segoe UI", system-ui, sans-serif; color: var(--cream); opacity: .75; margin-left: .5em; }
+  #text { line-height: 1.32; text-wrap: pretty; }
+  #text p + p { margin-top: .45em; }
+  #text sup { font: 600 .5em "Segoe UI", system-ui, sans-serif; color: var(--brass); margin-right: .35em; }
+  body { user-select: none; -webkit-user-select: none; }
+  #text { touch-action: none; cursor: pointer; }
+  #text .mark { background: var(--brass); color: var(--night); text-shadow: none; }
+  #ink { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  #ink.on { opacity: 1; }
+  .pen #ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
+  body.idle-mouse #text, body.idle-mouse #ink { cursor: none; }
+  footer {
+    position: fixed; left: 7vw; right: 7vw; bottom: 4vh; display: flex; justify-content: space-between;
+    font: 400 min(2.6vh, 2.4vw) "Segoe UI", system-ui, sans-serif; opacity: .75;
+  }
+  #tip {
+    position: fixed; top: 3vh; right: 3vw; padding: .7em 1.1em; border-radius: .4em; border: 1px solid var(--brass);
+    background: var(--night); color: var(--cream); font: 400 16px "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  }
+  body.idle-mouse #tip, :fullscreen #tip { visibility: hidden; }
+  /* http://localhost:8000/?overlay : see-through, for OBS */
+  .overlay, .overlay body { background: transparent; }
+  .overlay .light, .overlay #tip { display: none; }
+  .overlay main, .overlay footer { text-shadow: 0 .05em .25em #000, 0 0 .1em #000; }
+  @media (prefers-reduced-motion: reduce) { .light { animation: none; } main { transition: none; } }
+</style>
+</head>
+<body>
+<div class="light"></div>
+<main id="verse"><h1><span id="title"></span><small>KJV</small></h1><div id="text"></div></main>
+<canvas id="ink"></canvas>
+<footer><span id="church"></span><span id="page"></span></footer>
+<button id="tip">Full screen</button>
+<script>
+const $ = id => document.getElementById(id);
+if (new URLSearchParams(location.search).has("overlay")) document.documentElement.classList.add("overlay");
+
+// Make the words as big as will fit.
+function fit() {
+  const box = $("verse"), text = $("text");
+  let low = 14, high = Math.min(innerHeight * .095, innerWidth * .065);
+  for (let i = 0; i < 12; i++) {
+    const size = (low + high) / 2;
+    text.style.fontSize = size + "px";
+    const used = text.offsetHeight + text.offsetTop - box.firstElementChild.offsetTop;
+    if (used <= box.clientHeight && text.scrollWidth <= text.clientWidth) low = size; else high = size;
+  }
+  text.style.fontSize = low + "px";
+}
+
+function draw(s) {
+  $("title").textContent = s.title;
+  $("page").textContent = s.pages > 1 ? `${s.page} of ${s.pages}` : "";
+  $("text").replaceChildren(...s.verses.map(([number, words]) => {
+    const p = document.createElement("p");
+    if (s.verses.length > 1 || s.pages > 1) {
+      const n = document.createElement("sup");
+      n.textContent = number;
+      p.append(n);
+    }
+    for (const bit of words.split(/( )/)) {
+      const span = document.createElement("span");
+      span.textContent = bit;
+      if (bit !== " ") span.className = "word";
+      p.append(span);
+    }
+    return p;
+  }));
+  fit();
+  drawMarks();
+}
+
+// Highlighter and pen. Marks are kept for each page while its passage is showing.
+let pages = {}, marks = { words: new Set(), lines: [] };
+const ink = $("ink"), root = document.documentElement;
+const allWords = () => [...document.querySelectorAll("#text .word")];
+
+function openMarks(id) {
+  const passage = id.split(".")[0];
+  if (pages.passage !== passage) pages = { passage };
+  marks = pages[id] ??= { words: new Set(), lines: [] };
+}
+
+function drawMarks() {
+  const list = allWords();
+  list.forEach((w, i) => {
+    w.classList.toggle("mark", marks.words.has(i));
+    const gap = w.nextSibling;
+    if (gap) gap.classList.toggle("mark", marks.words.has(i) && marks.words.has(i + 1));
+  });
+  const sharp = devicePixelRatio || 1;
+  ink.width = innerWidth * sharp;
+  ink.height = innerHeight * sharp;
+  const pen = ink.getContext("2d");
+  pen.scale(sharp, sharp);
+  pen.lineCap = pen.lineJoin = "round";
+  pen.lineWidth = Math.max(4, innerHeight * .007);
+  pen.strokeStyle = getComputedStyle(root).getPropertyValue("--ink");
+  for (const line of marks.lines) {
+    pen.beginPath();
+    line.forEach(([x, y]) => pen.lineTo(x, y));
+    if (line.length === 1) pen.lineTo(line[0][0] + .1, line[0][1]);
+    pen.stroke();
+  }
+}
+
+const send = action => fetch("/" + action, { method: "POST", headers: { "X-Screen": "1" } }).catch(() => {});
+const hold = () => send("hold");  // keep the verse up once someone marks it
+
+function eraseMarks() { marks.words.clear(); marks.lines.length = 0; drawMarks(); }
+
+// Highlighter: click a word, or drag across several. Start on a highlighted word to remove instead.
+let drag = null;
+$("text").addEventListener("pointerdown", e => {
+  const at = allWords().indexOf(e.target);
+  if (e.button || at < 0) return;
+  drag = { from: at, add: !marks.words.has(at), before: new Set(marks.words) };
+  spread(at);
+  hold();
+});
+function spread(to) {
+  marks.words = new Set(drag.before);
+  for (let i = Math.min(drag.from, to); i <= Math.max(drag.from, to); i++) marks.words[drag.add ? "add" : "delete"](i);
+  drawMarks();
+}
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  const at = allWords().indexOf(document.elementFromPoint(e.clientX, e.clientY));
+  if (at >= 0) spread(at);
+});
+
+// Pen: press P, then draw.
+let line = null;
+ink.addEventListener("pointerdown", e => {
+  if (e.button || !showing) return;
+  line = [[e.clientX, e.clientY]];
+  marks.lines.push(line);
+  hold();
+  drawMarks();
+});
+ink.addEventListener("pointermove", e => { if (line) { line.push([e.clientX, e.clientY]); drawMarks(); } });
+for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => { drag = line = null; });
+
+let showing = "", lastSeen = Date.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+async function run() {
+  for (;;) {
+    let s;
+    try {
+      s = await (await fetch("/state", { signal: AbortSignal.timeout(3000) })).json();
+      lastSeen = Date.now();
+      $("church").textContent = s.church;
+    } catch {
+      if (Date.now() - lastSeen > 8000) s = { id: "" };  // the bot has stopped
+    }
+    if (s && s.id !== showing) {
+      if (showing) { $("verse").classList.remove("on"); ink.classList.remove("on"); drag = line = null; $("page").textContent = ""; await wait(500); }
+      showing = s.id;
+      if (s.id) { openMarks(s.id); draw(s); ink.classList.add("on"); void $("verse").offsetHeight; $("verse").classList.add("on"); }
+    }
+    await wait(400);
+  }
+}
+run();
+addEventListener("resize", () => { fit(); marks.lines.length = 0; drawMarks(); });  // the words move, so old lines would be off
+
+// Arrow keys, space, Page Up/Down or a presentation clicker turn the page. C clears the screen.
+const keys = { ArrowRight: "next", PageDown: "next", " ": "next", ArrowLeft: "back", PageUp: "back", c: "clear", C: "clear" };
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.key === "p" || e.key === "P") return root.classList.toggle("pen");
+  if (e.key === "e" || e.key === "E") return eraseMarks();
+  if (!keys[e.key]) return;
+  e.preventDefault();
+  send(keys[e.key]);
+});
+
+$("tip").onclick = () => { $("tip").blur(); document.documentElement.requestFullscreen(); };
+let mouse;
+function moved() {
+  document.body.classList.remove("idle-mouse");
+  clearTimeout(mouse);
+  mouse = setTimeout(() => document.body.classList.add("idle-mouse"), 3000);
+}
+addEventListener("mousemove", moved);
+moved();
+</script>
+</body>
+</html>

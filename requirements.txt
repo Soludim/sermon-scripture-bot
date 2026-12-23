@@ -1,0 +1,8 @@
+faster-whisper
+sounddevice
+requests
+numpy
+onnxruntime
+tokenizers
+av
+pillow

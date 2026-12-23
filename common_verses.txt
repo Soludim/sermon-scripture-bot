@@ -1,0 +1,284 @@
+# Well-known verses said the way a preacher might say them.
+# Add your own lines (reference | everyday wording). They take effect next time the bot starts.
+Genesis 1:1 | In the beginning God created the heavens and the earth
+Genesis 1:27 | God made human beings in his own image, male and female
+Genesis 2:18 | It is not good for a man to be alone
+Genesis 2:24 | A man leaves his father and mother and joins his wife and they become one
+Genesis 12:2 | God will bless you and make your name great and you will be a blessing
+Genesis 22:14 | The Lord will provide, Jehovah Jireh
+Genesis 28:15 | God is with you and will keep you wherever you go
+Genesis 50:20 | You meant evil against me but God turned it for good
+Exodus 14:14 | The Lord will fight for you, just keep still
+Exodus 20:3 | You must have no other gods before me
+Exodus 20:8 | Remember the Sabbath day and keep it holy
+Exodus 20:12 | Honour your father and mother so that you will live long
+Exodus 20:15 | You must not steal
+Numbers 6:24 | The Lord bless you and keep you
+Numbers 23:19 | God is not a man that he should lie or change his mind
+Deuteronomy 6:5 | Love the Lord your God with all your heart, soul and strength
+Deuteronomy 8:18 | It is God who gives you power to get wealth
+Deuteronomy 28:13 | God will make you the head and not the tail, above and not beneath
+Deuteronomy 31:6 | Be strong and brave, God will never leave you or abandon you
+Joshua 1:8 | Meditate on the word of God day and night and you will prosper and succeed
+Joshua 1:9 | Be strong and courageous, do not be afraid, God is with you wherever you go
+Joshua 24:15 | Choose today who you will serve; as for me and my family we will serve the Lord
+Ruth 1:16 | Where you go I will go, your people will be my people and your God my God
+1 Samuel 15:22 | Obedience is better than sacrifice
+1 Samuel 16:7 | People look at the outside but God looks at the heart
+1 Samuel 17:47 | The battle belongs to the Lord
+2 Chronicles 7:14 | If my people humble themselves and pray and turn from sin, God will heal their land
+Nehemiah 8:10 | The joy of the Lord is your strength
+Esther 4:14 | You were placed here for such a time as this
+Job 1:21 | The Lord gave and the Lord has taken away, blessed be his name
+Job 19:25 | I know that my redeemer lives
+Job 42:2 | God can do all things and no plan of his can be stopped
+Psalms 1:1 | Do not follow the advice of the wicked or keep company with sinners and mockers
+Psalms 19:1 | The heavens declare the glory of God
+Psalms 23:1 | The Lord is my shepherd, I lack nothing
+Psalms 23:4 | Even when I walk through the valley of death I am not afraid because God is with me
+Psalms 23:5 | God prepares a table for me in front of my enemies
+Psalms 24:1 | The earth and everything in it belongs to the Lord
+Psalms 27:1 | The Lord is my light and my salvation, who should I be afraid of
+Psalms 30:5 | Weeping may last for the night but joy comes in the morning
+Psalms 34:8 | Taste and see that the Lord is good
+Psalms 34:18 | God is close to those with a broken heart
+Psalms 34:19 | Good people go through many troubles but God delivers them from all
+Psalms 37:4 | Delight in the Lord and he will give you what your heart wants
+Psalms 37:25 | I have never seen the righteous abandoned or their children begging for bread
+Psalms 46:1 | God is our refuge and strength, our help in times of trouble
+Psalms 46:10 | Be still and know that I am God
+Psalms 51:10 | God, create a clean heart in me
+Psalms 55:22 | Give your burdens to the Lord and he will hold you up
+Psalms 91:1 | The one who lives in the secret place of the Most High is under God's shadow
+Psalms 91:11 | God will command his angels to protect you
+Psalms 95:6 | Come let us bow down and worship and kneel before the Lord our maker
+Psalms 100:4 | Come into God's presence with thanksgiving and praise
+Psalms 103:12 | God has taken our sins as far away as east is from west
+Psalms 118:24 | This is the day the Lord has made, let us be happy in it
+Psalms 119:11 | I have hidden God's word in my heart so I will not sin
+Psalms 119:105 | God's word is a lamp that shows me where to walk
+Psalms 121:1 | I look up to the hills, where does my help come from
+Psalms 122:1 | I was glad when they said let us go to the house of the Lord
+Psalms 127:1 | Unless God builds the house the builders are wasting their time
+Psalms 127:3 | Children are a gift from God
+Psalms 133:1 | How good it is when brothers live together in unity
+Psalms 136:1 | Give thanks to the Lord because he is good and his mercy lasts forever
+Psalms 139:14 | I am fearfully and wonderfully made
+Psalms 150:6 | Everything that breathes should praise the Lord
+Proverbs 1:7 | The fear of the Lord is the beginning of wisdom
+Proverbs 3:5 | Trust God with all your heart and do not depend on your own understanding
+Proverbs 3:6 | Put God first in everything you do and he will direct your path
+Proverbs 3:9 | Honour God with your money and the first part of your income
+Proverbs 4:23 | Guard your heart
+Proverbs 6:6 | Lazy person, go and learn from the ant
+Proverbs 10:22 | The blessing of the Lord makes rich and adds no sorrow
+Proverbs 11:30 | Whoever wins souls is wise
+Proverbs 13:20 | Walk with wise people and become wise, bad company will ruin you
+Proverbs 13:24 | If you love your child you will discipline him, spare the rod and spoil the child
+Proverbs 14:12 | There is a way that looks right to a person but it ends in death
+Proverbs 15:1 | A gentle answer calms anger
+Proverbs 16:3 | Commit your work to the Lord and your plans will succeed
+Proverbs 16:18 | Pride comes before a fall
+Proverbs 17:22 | A cheerful heart is good medicine
+Proverbs 18:21 | Your tongue has the power of life and death
+Proverbs 18:22 | The man who finds a wife finds a good thing
+Proverbs 18:24 | There is a friend who sticks closer than a brother
+Proverbs 22:1 | A good name is better than riches
+Proverbs 22:6 | Teach a child the right way and he will not leave it when he is old
+Proverbs 27:17 | Iron sharpens iron, friends sharpen each other
+Proverbs 28:13 | Whoever hides his sins will not prosper but whoever confesses finds mercy
+Proverbs 29:18 | Without a vision the people perish
+Proverbs 31:10 | Who can find a good wife, she is worth more than jewels
+Ecclesiastes 3:1 | There is a time and season for everything
+Ecclesiastes 4:9 | Two people are better than one
+Ecclesiastes 9:10 | Whatever you do, do it with all your might
+Ecclesiastes 12:1 | Remember your creator while you are young
+Isaiah 1:18 | Even if your sins are red like scarlet they will be white as snow
+Isaiah 9:6 | A child is born to us, he will be called Wonderful Counsellor, Prince of Peace
+Isaiah 26:3 | God gives perfect peace to those who keep their mind on him
+Isaiah 40:31 | Those who wait on the Lord will get new strength and fly like eagles
+Isaiah 41:10 | Do not be afraid, I am with you, I will help you and hold you up
+Isaiah 43:2 | When you pass through deep water or fire God will be with you and you will not be burned
+Isaiah 43:19 | God is doing a new thing, making a way in the wilderness
+Isaiah 53:5 | He was wounded for our sins and by his stripes we are healed
+Isaiah 54:17 | No weapon formed against you will succeed
+Isaiah 55:8 | God's thoughts are not our thoughts and his ways are not our ways
+Isaiah 60:1 | Arise and shine for your light has come
+Jeremiah 1:5 | Before you were formed in your mother's womb God knew you
+Jeremiah 17:9 | The human heart is deceitful
+Jeremiah 29:11 | God has good plans for you, plans to give you hope and a future
+Jeremiah 33:3 | Call to God and he will answer you and show you great things
+Lamentations 3:22 | God's mercies never end, they are new every morning
+Ezekiel 37:4 | Dry bones, hear the word of the Lord and live
+Daniel 3:17 | The God we serve is able to save us from the fire
+Hosea 4:6 | My people are destroyed because they lack knowledge
+Joel 2:25 | God will restore the years that the locusts have eaten
+Joel 2:28 | God will pour his Spirit on everyone, your sons and daughters will prophesy
+Amos 3:3 | Can two people walk together unless they agree
+Micah 6:8 | God wants you to do justice, love mercy and walk humbly with him
+Habakkuk 2:2 | Write down the vision and make it plain
+Zechariah 4:6 | Not by might nor by power but by God's Spirit
+Malachi 3:8 | Will a person rob God by not paying tithes and offerings
+Malachi 3:10 | Bring your whole tithe to the storehouse and God will open the windows of heaven
+Matthew 4:4 | People do not live by bread alone but by the word of God
+Matthew 5:3 | Blessed are the poor in spirit
+Matthew 5:9 | Blessed are the peacemakers
+Matthew 5:14 | You are the light of the world
+Matthew 5:16 | Let your light shine so people see your good works
+Matthew 5:44 | Love your enemies and pray for people who treat you badly
+Matthew 6:9 | Our Father who is in heaven, holy is your name
+Matthew 6:14 | If you forgive people, God will forgive you
+Matthew 6:21 | Where your treasure is, your heart will be there too
+Matthew 6:24 | You cannot serve two masters, you cannot serve God and money
+Matthew 6:33 | Put God's kingdom first and everything else will be added to you
+Matthew 6:34 | Do not worry about tomorrow
+Matthew 7:1 | Do not judge other people so that you will not be judged
+Matthew 7:7 | Ask and you will receive, seek and you will find, knock and the door will open
+Matthew 7:12 | Treat other people the way you want them to treat you
+Matthew 7:16 | You will know them by their fruits
+Matthew 11:28 | Come to Jesus if you are tired and carrying heavy burdens and he will give you rest
+Matthew 16:26 | What is the use of gaining the whole world and losing your soul
+Matthew 17:20 | Faith as small as a mustard seed can move a mountain
+Matthew 18:20 | When two or three people gather in Jesus' name he is there with them
+Matthew 19:6 | What God has joined together let nobody separate
+Matthew 19:26 | With God all things are possible
+Matthew 22:39 | Love your neighbour as you love yourself
+Matthew 28:19 | Go and make disciples of all nations and baptise them
+Mark 9:23 | Everything is possible for the person who believes
+Mark 11:24 | When you pray, believe that you have already received it and it will be yours
+Mark 16:15 | Go into all the world and preach the gospel
+Luke 1:37 | Nothing is impossible with God
+Luke 6:38 | Give and it will be given to you, pressed down, shaken together and running over
+Luke 9:23 | Deny yourself, take up your cross every day and follow Jesus
+Luke 10:19 | God gave you power to walk on snakes and scorpions and over all the enemy's power
+Luke 18:1 | We should always pray and never give up
+John 1:1 | In the beginning was the Word and the Word was God
+John 1:12 | Everyone who received him got the right to become children of God
+John 3:3 | You must be born again
+John 3:16 | God loved the world so much that he gave his only Son
+John 4:24 | God is spirit and we must worship him in spirit and truth
+John 6:35 | Jesus is the bread of life
+John 8:12 | Jesus is the light of the world
+John 8:32 | You will know the truth and the truth will set you free
+John 8:36 | If the Son sets you free you are really free
+John 10:10 | The thief comes to steal, kill and destroy but Jesus came to give us life in full
+John 10:11 | Jesus is the good shepherd who gives his life for the sheep
+John 11:25 | Jesus is the resurrection and the life
+John 13:34 | Jesus gave a new commandment, love one another as I have loved you
+John 14:1 | Do not let your heart be troubled
+John 14:6 | Jesus is the way, the truth and the life, nobody comes to the Father except through him
+John 14:27 | Jesus gives us peace, not the way the world gives
+John 15:5 | Jesus is the vine and we are the branches, without him we can do nothing
+John 15:13 | The greatest love is to give your life for your friends
+John 16:33 | In this world you will have trouble but cheer up, Jesus has overcome the world
+Acts 1:8 | You will receive power when the Holy Spirit comes on you and you will be my witnesses
+Acts 2:38 | Repent and be baptised and you will receive the Holy Spirit
+Acts 4:12 | There is no other name by which we can be saved
+Acts 16:31 | Believe in the Lord Jesus and you and your household will be saved
+Acts 20:35 | It is more blessed to give than to receive
+Romans 1:16 | I am not ashamed of the gospel
+Romans 3:23 | Everyone has sinned and fallen short of God's glory
+Romans 5:8 | Christ died for us while we were still sinners
+Romans 6:23 | The wages of sin is death but the gift of God is eternal life
+Romans 8:1 | There is no condemnation for those who are in Christ Jesus
+Romans 8:28 | God works everything together for the good of those who love him
+Romans 8:31 | If God is for us who can be against us
+Romans 8:37 | We are more than conquerors through Christ
+Romans 8:38 | Nothing can separate us from the love of God
+Romans 10:9 | If you confess with your mouth that Jesus is Lord and believe in your heart you will be saved
+Romans 10:17 | Faith comes by hearing the word of God
+Romans 12:1 | Offer your bodies as a living sacrifice to God
+Romans 12:2 | Do not copy the way of this world but be changed by renewing your mind
+Romans 12:19 | Do not take revenge, vengeance belongs to God
+Romans 13:1 | Obey the government and those in authority because God put them there
+Romans 13:8 | Do not owe anybody anything except love
+1 Corinthians 2:9 | No eye has seen and no ear has heard what God has prepared for those who love him
+1 Corinthians 6:19 | Your body is the temple of the Holy Spirit
+1 Corinthians 10:13 | God will not let you be tempted more than you can bear, he will give a way out
+1 Corinthians 13:4 | Love is patient, love is kind
+1 Corinthians 13:13 | Faith, hope and love remain and the greatest is love
+1 Corinthians 15:33 | Bad company ruins good character
+1 Corinthians 15:55 | Death, where is your sting
+2 Corinthians 5:7 | We walk by faith and not by sight
+2 Corinthians 5:17 | If anyone is in Christ he is a new person, the old life is gone
+2 Corinthians 6:14 | Do not be joined in marriage or partnership with unbelievers
+2 Corinthians 9:7 | God loves a cheerful giver
+2 Corinthians 12:9 | God's grace is enough for you, his strength is perfect in your weakness
+Galatians 2:20 | I have been crucified with Christ, I no longer live but Christ lives in me
+Galatians 5:22 | The fruit of the Spirit is love, joy, peace, patience, kindness
+Galatians 6:2 | Carry each other's burdens
+Galatians 6:7 | Whatever a person sows is what he will reap
+Galatians 6:9 | Do not get tired of doing good, you will reap a harvest if you do not give up
+Ephesians 2:8 | You are saved by grace through faith, it is a gift from God and not by your works
+Ephesians 3:20 | God is able to do much more than we can ask or think
+Ephesians 4:26 | Do not go to bed angry, do not let the sun go down on your anger
+Ephesians 4:29 | Do not let bad language come out of your mouth, say what builds people up
+Ephesians 4:32 | Be kind and forgive each other the way God forgave you
+Ephesians 5:22 | Wives, submit to your husbands
+Ephesians 5:25 | Husbands, love your wives the way Christ loved the church
+Ephesians 6:1 | Children, listen to your parents and obey them
+Ephesians 6:4 | Fathers, do not make your children angry, raise them in the way of the Lord
+Ephesians 6:11 | Put on the full armour of God to stand against the devil
+Ephesians 6:12 | We are not fighting against human beings but against evil spiritual powers
+Philippians 1:6 | God who started a good work in you will finish it
+Philippians 1:21 | To live is Christ and to die is gain
+Philippians 2:3 | Do nothing out of selfishness, think of others as better than yourself
+Philippians 2:10 | At the name of Jesus every knee will bow
+Philippians 3:13 | Forget the past and press forward to what is ahead
+Philippians 4:4 | Always rejoice in the Lord
+Philippians 4:6 | Do not worry about anything, pray about everything with thanksgiving
+Philippians 4:7 | God's peace that is beyond understanding will guard your heart
+Philippians 4:13 | I can do everything through Christ who gives me strength
+Philippians 4:19 | My God will supply all your needs
+Colossians 3:2 | Keep your mind on heavenly things, not earthly things
+Colossians 3:23 | Work with all your heart as if you are working for God and not for people
+1 Thessalonians 4:16 | Jesus will come down from heaven with a trumpet and the dead in Christ will rise first
+1 Thessalonians 5:17 | Never stop praying
+1 Thessalonians 5:18 | Give thanks to God in every situation
+2 Thessalonians 3:10 | Whoever refuses to work should not eat
+1 Timothy 4:12 | Do not let anybody look down on you because you are young
+1 Timothy 5:8 | Someone who does not provide for his family is worse than an unbeliever
+1 Timothy 6:10 | The love of money is the root of all evil
+2 Timothy 1:7 | God did not give us a spirit of fear but of power, love and a sound mind
+2 Timothy 2:15 | Study to show yourself approved by God
+2 Timothy 3:16 | All scripture is inspired by God
+2 Timothy 4:7 | I have fought the good fight and finished the race
+Hebrews 4:12 | The word of God is alive and sharper than a two-edged sword
+Hebrews 4:16 | Come boldly to God's throne of grace to find mercy and help
+Hebrews 9:27 | People die once and after that comes judgement
+Hebrews 10:25 | Do not stop meeting together in church
+Hebrews 11:1 | Faith is being sure of what we hope for and certain of what we do not see
+Hebrews 11:6 | Without faith it is impossible to please God
+Hebrews 12:1 | Run the race with patience and throw off everything that holds you back
+Hebrews 13:5 | God said I will never leave you or abandon you
+Hebrews 13:8 | Jesus Christ is the same yesterday, today and forever
+James 1:2 | Be joyful when you face trials and troubles
+James 1:5 | If you need wisdom ask God and he will give it to you
+James 1:19 | Be quick to listen, slow to speak and slow to get angry
+James 1:22 | Do not just listen to the word, do what it says
+James 2:17 | Faith without works is dead
+James 4:7 | Submit to God, resist the devil and he will run away from you
+James 5:14 | If you are sick call the church elders to pray and anoint you with oil
+James 5:16 | Confess your sins to each other, the prayer of a righteous person is powerful
+1 Peter 2:9 | You are a chosen people, a royal priesthood, a holy nation
+1 Peter 5:7 | Give all your worries to God because he cares for you
+1 Peter 5:8 | Be alert, the devil walks around like a roaring lion looking for someone to eat
+2 Peter 3:9 | God is patient and does not want anyone to perish but everyone to repent
+1 John 1:9 | If we confess our sins God will forgive us and make us clean
+1 John 4:4 | He who is in you is greater than he who is in the world
+1 John 4:8 | God is love
+1 John 4:18 | There is no fear in love, perfect love drives out fear
+1 John 4:19 | We love because God first loved us
+Revelation 3:20 | Jesus is standing at the door knocking, open and he will come in
+Revelation 12:11 | They overcame by the blood of the Lamb and the word of their testimony
+Revelation 21:4 | God will wipe every tear from their eyes, there will be no more death or crying
+Luke 23:46 | Father, into your hands I commit my spirit
+John 1:29 | Look, the Lamb of God who takes away the sin of the world
+John 10:18 | Nobody takes my life from me, I have power to lay it down and power to take it up again
+John 18:6 | When Jesus said I am he, they went backward and fell to the ground
+John 19:30 | Jesus said it is finished, bowed his head and gave up his spirit
+Hebrews 9:12 | Jesus entered the holy place once for all with his own blood and won eternal redemption
+Hebrews 9:22 | Without the shedding of blood there is no forgiveness of sins
+Revelation 5:5 | The Lion of the tribe of Judah, the root of David, has won and is able to open the book and its seven seals
+Revelation 5:6 | A Lamb standing in the middle of the throne as if it had been slain, with seven horns and seven eyes
+Revelation 5:9 | You are worthy to take the book and open its seals because you were slain and redeemed us by your blood
