@@ -12,3 +12,4 @@ wheels/
 # IDE / env
 .idea/
 .env
+history.csv
