@@ -92,10 +92,11 @@ These work while the bot is running. Send commands in a private chat with the bo
 
 | Command | Who | What it does |
 |---|---|---|
-| `/verse John 3:16` | Anyone | Looks up a verse. Also takes a chapter or an idea, like `/verse do not worry`. |
+| `/verse John 3:16` | Anyone | Looks up a verse. Also takes a chapter or an idea, like `/verse do not worry`. Add a language at the end, like `/verse John 3:16 twi`. `/verse twi` gives the last verse that came up. |
 | `/help` | Anyone | Lists the commands |
 | `/pause`, `/resume` | Reviewer | Stops and restarts listening |
-| `/post John 3:16` | Reviewer | Posts a verse to the channel now |
+| `/post John 3:16` | Reviewer | Posts a verse to the channel now. Add `twi` or `both` for another language. `/post twi` reposts the last verse in Twi. |
+| `/language` | Reviewer | Switches the channel and projector between English, Twi and both |
 | `/stop` | Reviewer | Shuts the bot down. Send it twice to confirm. If verses were posted, it offers a sermonette first, or the list of scriptures if it can't write one. Send it a third time to skip that. It can only be started again from the computer. |
 | `/undo` | Reviewer | Deletes the last thing the bot posted |
 | `/next`, `/back` | Reviewer | Turns the page on the projector |
@@ -123,6 +124,20 @@ To try it on a recording: run `--file`, then `--sermonette "sermon report.csv"`.
 
 **Inline mode:** in any chat, type `@yourbot John 3:16` and pick a verse to send. Turn it on once: message @BotFather, send `/setinline`, choose your bot, and send a hint such as `John 3:16`.
 
+## Languages
+
+Posts are in English (KJV) unless you start with `--language twi` or `--language both`, or send `/language`. The bot still listens in English only.
+
+Asante Twi is the [Biblica® Open Asante Twi Contemporary Bible™](https://ebible.org/details.php?id=twiasante) (Nkwa Asɛm), © 1996, 2020 Biblica, Inc., under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep this credit if you share the project. This copy came from the [BibleNLP eBible corpus](https://github.com/BibleNLP/ebible) and lacks 136 verses, such as Joel 2:28-32 and Malachi 4. The bot shows those in English.
+
+To fill the gaps, download `twiasante_usfm.zip` from the page above and run:
+
+```powershell
+uv run python add_bible.py twiasante_usfm.zip twi --name "Asante Twi" --version "Nkwa Asɛm" --credit "Biblica® Open Asante Twi Contemporary Bible™, © 1996, 2020 Biblica, Inc. CC BY-SA 4.0. Original work at www.biblica.com and open.bible."
+```
+
+The same command adds other languages from eBible.org. Check that the licence allows sharing first.
+
 ## Terminal commands
 
 | Command | What it does |
@@ -133,6 +148,7 @@ To try it on a recording: run `--file`, then `--sermonette "sermon report.csv"`.
 | `--sermonette "report.csv"` | Write a sermonette from a `--file` report. Doesn't post. |
 | `--card "Some words"` | Save a sample card as `card.jpg` |
 | `--save-audio sermon.wav` | Keep what the microphone heard, to listen back or rerun with `--file`. Get the preacher's OK first. |
+| `--language both` | Start in `english`, `twi` or `both` |
 | `--device 1` | Choose the audio input |
 | `--devices` | List audio inputs |
 | `--chats` | List chat IDs the bot can see |
@@ -186,7 +202,9 @@ audio -> split at pauses -> Whisper -> find the verse -> post, or ask the review
 | `cards.py`, `cards/` | Key statements, the card design, logo and fonts |
 | `history.csv` | Every verse posted live, saved when the bot stops |
 | `common_verses.txt` | Well-known verses in everyday English |
-| `kjv.json` | The Bible text that gets posted |
+| `languages.py` | Handles the translations |
+| `add_bible.py` | Adds a translation from eBible.org |
+| `bibles/` | The Bible texts: `kjv.json` and `twi.json` |
 | `model/` | The meaning model and a stored vector for each verse. Keep these files together. |
 | `test_scripture.py` | Tests: `uv run python test_scripture.py` |
 

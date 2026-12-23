@@ -84,7 +84,9 @@ favour:favor labour:labor neighbour:neighbor shew:show spake:spoke""".split())
 
 
 class Bible:
-    def __init__(self, path=Path(__file__).with_name("kjv.json")):
+    def __init__(self, path=Path(__file__).parent / "bibles" / "kjv.json"):
+        if not Path(path).is_file():
+            raise SystemExit(f"Can't find {path}. Move kjv.json into the bibles folder.")
         self.data = {book: [[re.sub(r"\s+([,;:.?!)])", r"\1", v) for v in verses] for verses in chapters]
                      for book, chapters in json.loads(Path(path).read_text(encoding="utf-8")).items()}
         self.index = defaultdict(set)  # three-word phrase -> verses containing it

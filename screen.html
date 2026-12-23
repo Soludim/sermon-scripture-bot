@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sermon scriptures</title>
 <style>
+  @font-face { font-family: Scripture; src: url(/font); }
   :root { --night: #0a1512; --glow: #1d4438; --cream: #fbf5e6; --brass: #f0bd55; --ink: #ff7d5c; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; overflow: hidden; background: var(--night); color: var(--cream); }
-  body { font-family: Georgia, "Times New Roman", serif; }
+  body { font-family: Scripture, Georgia, serif; }
   body.idle-mouse { cursor: none; }
   .light {
     position: fixed; inset: -20%;
@@ -25,6 +26,7 @@
   h1 small { font: 400 .36em "Segoe UI", system-ui, sans-serif; color: var(--cream); opacity: .75; margin-left: .5em; }
   #text { line-height: 1.32; text-wrap: pretty; }
   #text p + p { margin-top: .45em; }
+  #text p.second { color: #ffdf9a; margin-top: .7em; }
   #text sup { font: 600 .5em "Segoe UI", system-ui, sans-serif; color: var(--brass); margin-right: .35em; }
   body { user-select: none; -webkit-user-select: none; }
   #text { touch-action: none; cursor: pointer; }
@@ -51,7 +53,7 @@
 </head>
 <body>
 <div class="light"></div>
-<main id="verse"><h1><span id="title"></span><small>KJV</small></h1><div id="text"></div></main>
+<main id="verse"><h1><span id="title"></span><small id="version"></small></h1><div id="text"></div></main>
 <canvas id="ink"></canvas>
 <footer><span id="church"></span><span id="page"></span></footer>
 <button id="tip">Full screen</button>
@@ -74,10 +76,12 @@ function fit() {
 
 function draw(s) {
   $("title").textContent = s.title;
+  $("version").textContent = s.version;
   $("page").textContent = s.pages > 1 ? `${s.page} of ${s.pages}` : "";
-  $("text").replaceChildren(...s.verses.map(([number, words]) => {
+  $("text").replaceChildren(...s.verses.map(([number, words, kind]) => {
     const p = document.createElement("p");
-    if (s.verses.length > 1 || s.pages > 1) {
+    if (kind) p.className = kind;
+    if (s.numbers) {
       const n = document.createElement("sup");
       n.textContent = number;
       p.append(n);
@@ -184,7 +188,7 @@ async function run() {
     await wait(400);
   }
 }
-run();
+document.fonts.load("600 40px Scripture").catch(() => {}).finally(run);
 addEventListener("resize", () => { fit(); marks.lines.length = 0; drawMarks(); });  // the words move, so old lines would be off
 
 // Arrow keys, space, Page Up/Down or a presentation clicker turn the page. C clears the screen.

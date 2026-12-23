@@ -14,6 +14,7 @@ python bot.py                    go live
 Add --screen to show the verses on a projector too (works with --dry-run and --type).
 Add --lan as well if another computer runs the projector.
 Add --save-audio sermon.wav to keep what the microphone heard, so you can listen back or rerun it with --file.
+Add --language twi (or both) to choose what gets posted. English is the default; /language changes it live.
 Add --exact to post only named verses and word-for-word quotes, not verses matched by meaning.
 """
 import argparse
@@ -34,6 +35,7 @@ import requests
 
 import sermonette
 from cards import LONGEST, key_statements, make_card
+from languages import Languages
 from scripture import BOOKS, Bible, Detector
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
@@ -45,7 +47,7 @@ MODEL = os.getenv("WHISPER_MODEL", "small.en")  # base.en is faster, medium.en i
 RATE = 16000
 BLOCK = RATE // 10
 UPDATES = ["message", "channel_post", "my_chat_member", "callback_query", "inline_query"]
-PUBLIC = {"verse": "Look up a verse: /verse John 3:16", "help": "Show what I can do"}
+PUBLIC = {"verse": "Look up a verse: /verse John 3:16 twi", "help": "Show what I can do"}
 PRIVATE = {"pause": "Stop posting for now", "resume": "Start posting again",
            "post": "Post a verse now: /post John 3:16", "undo": "Delete the last thing I posted",
            "list": "Everything posted since I started",
@@ -53,6 +55,7 @@ PRIVATE = {"pause": "Stop posting for now", "resume": "Start posting again",
            "recap": "List today's scriptures to share",
            "next": "Next page on the projector", "back": "Previous page on the projector",
            "clear": "Blank the projector screen",
+           "language": "Choose the language I post in",
            "stop": "Shut me down completely"}
 # Keep Bible references out of this: when the sound is unclear, Whisper can repeat them as if they were said.
 HINT = "A preacher is reading from the King James Bible and explaining the scripture to the church."
@@ -90,17 +93,20 @@ def title_of(ref):
     return f"{'Psalm' if book == 'Psalms' else book} {ch}:{start}" + (f"-{end}" if end > start else "")
 
 
-def make_post(bible, ref):
-    verses = bible.verses(*ref)
-    body = "\n".join((f"<b>{v}</b> " if len(verses) > 1 else "") + html.escape(t) for v, t in verses)
-    return f"📖 <b>{title_of(ref)}</b> (KJV)\n\n{body}"
+def make_post(langs, ref, codes=("english",)):
+    parts = []
+    for title, version, verses in langs.blocks(ref, codes):
+        body = "\n".join((f"<b>{v}</b> " if len(verses) > 1 or "-" in str(v) else "") + html.escape(t) for v, t in verses)
+        parts.append(f"{'📖 ' if not parts else ''}<b>{title}</b> ({version})\n\n{body}")
+    post = "\n\n".join(parts)
+    return post if len(post) <= 4000 or len(codes) == 1 else make_post(langs, ref, codes[:1])
 
 
 sent = []  # (time, name, message id, verse or None) for everything posted since the bot started
 
 
-def send_post(bible, ref):
-    message = telegram("sendMessage", chat_id=CHAT, text=make_post(bible, ref), parse_mode="HTML")
+def send_post(langs, ref, codes=("english",)):
+    message = telegram("sendMessage", chat_id=CHAT, text=make_post(langs, ref, codes), parse_mode="HTML")
     if message:
         sent.append((time.strftime("%H:%M"), title_of(ref), message["message_id"], ref))
     return message
@@ -192,8 +198,11 @@ class Outbox:
 class Assistant:
     """Handles everything people do in Telegram: buttons, commands and inline lookups."""
 
-    def __init__(self, bible, detector, meaning=None, screen=None):
-        self.bible, self.detector, self.meaning, self.screen = bible, detector, meaning, screen
+    def __init__(self, langs, detector, meaning=None, screen=None, codes=("english",)):
+        self.langs, self.detector, self.meaning, self.screen = langs, detector, meaning, screen
+        self.bible = langs.all["english"].english
+        self.codes = list(codes)  # languages being posted
+        self.last = None          # the last verse that came up, for "/verse twi" and "/post twi"
         self.done, self.paused = set(), False
         self.stopping, self.stop_asked = False, float("-inf")
         self.closing = None   # when to shut down if nobody answers the recap
@@ -210,13 +219,22 @@ class Assistant:
         code = f"{BOOKS.index(book)}:{ch}:{v}"
         return telegram(
             "sendMessage", chat_id=REVIEW, parse_mode="HTML",
-            text=f"❓ Heard: <i>{html.escape(heard[-300:])}</i>\n\n{make_post(self.bible, (book, ch, v, v))}",
+            text=f"❓ Heard: <i>{html.escape(heard[-300:])}</i>\n\n{make_post(self.langs, (book, ch, v, v), self.codes)}",
             reply_markup={"inline_keyboard": [[{"text": "✅ Post", "callback_data": f"post:{code}"},
                                                {"text": "❌ Skip", "callback_data": f"skip:{code}"}]]})
 
-    def project(self, ref):
+    def project(self, ref, codes=None):
+        self.last = ref
         if self.screen:
-            self.screen.show(ref, title_of(ref))
+            self.screen.show(ref, self.langs.blocks(ref, codes or self.codes))
+
+    def read(self, text):
+        """'John 3:16 twi' -> (verse, languages). With no verse, it means the last one that came up."""
+        text, codes = self.langs.split(text)
+        if not text:
+            return (self.last if codes else None), codes
+        refs = look_up(self.bible, self.meaning, text, 1)
+        return (refs[0] if refs else None), codes
 
     def offer_statements(self):
         """Show a few things he said, to choose one for a card."""
@@ -236,17 +254,19 @@ class Assistant:
             reply_markup={"inline_keyboard": [buttons, [{"text": "Show me others", "callback_data": "say:more"}]]})
 
     def draft_card(self, text):
-        refs = Detector(self.bible).feed(text) if len(text.split()) <= 8 else []
-        if refs:  # "/card John 3:16" makes a card of the verse
-            name = title_of(refs[0])
-            text = " ".join(t for _, t in self.bible.verses(*refs[0]))
-            byline = f"{name} (KJV)"
+        plain, codes = self.langs.split(text) if len(text.split()) <= 8 else (text, None)
+        refs = Detector(self.bible).feed(plain) if len(plain.split()) <= 8 else []
+        if refs:  # "/card John 3:16 twi" makes a card of the verse
+            title, version, verses = self.langs.blocks(refs[0], codes or self.codes)[0]
+            text = " ".join(t for _, t in verses)
+            byline = f"{title} ({version})"
         else:
             byline = PREACHER
         if len(text) > LONGEST:
             return telegram("sendMessage", chat_id=REVIEW,
                             text=f"That's too long for a card ({len(text)} letters). Keep it under {LONGEST}.")
-        caption = f"“{html.escape(text)}”" + (f"\n\n{html.escape(byline)}" if byline else "")
+        words = html.escape(text) if refs else f"“{html.escape(text)}”"
+        caption = words + (f"\n\n{html.escape(byline)}" if byline else "")
         message = telegram("sendPhoto", upload=("photo", "card.jpg", make_card(text, byline, CHURCH)), chat_id=REVIEW, caption=caption,
                            parse_mode="HTML", reply_markup=self.choice("draft"))
         if message:
@@ -335,6 +355,11 @@ class Assistant:
         print("  reviewer: stopped the bot")
         self.stopping = True
 
+    def set_language(self, codes):
+        self.codes = codes
+        print(f"  reviewer: posting in {self.langs.names(codes)}")
+        return f"Now posting in {self.langs.names(codes)}."
+
     def tapped(self, tap):
         message = tap.get("message") or {}
         chat = message.get("chat", {})
@@ -342,6 +367,10 @@ class Assistant:
             return
         key = message["message_id"]
         kind, _, detail = tap["data"].partition(":")
+        if kind == "lang":
+            result = self.set_language(self.langs.find(detail))
+            telegram("answerCallbackQuery", callback_query_id=tap["id"], text=result)
+            return telegram("editMessageText", chat_id=chat["id"], message_id=key, text=result)
         if kind == "draft":
             return self.draft_tapped(tap, key, detail)
         if kind == "say":
@@ -357,7 +386,7 @@ class Assistant:
             result = f"❌ Skipped {name}"
         elif not self.detector.approve(ref):
             result = f"☑️ {name} was already posted"
-        elif send_post(self.bible, (*ref, ref[2])):
+        elif send_post(self.langs, (*ref, ref[2]), self.codes):
             result = f"✅ Posted {name}"
             self.project((*ref, ref[2]))
         else:
@@ -382,9 +411,31 @@ class Assistant:
             commands = PUBLIC | PRIVATE if reviewer else PUBLIC
             reply = "I post scriptures while the preacher speaks.\n\n" + "\n".join(
                 f"/{c} - {about}" for c, about in commands.items())
+            reply += "".join(f"\n\n<i>{html.escape(t.credit)}</i>" for t in self.langs.all.values() if t.credit)
         elif name == "verse":
-            refs = look_up(self.bible, self.meaning, rest, 1)
-            reply = make_post(self.bible, refs[0]) if refs else "I couldn't find that. Try /verse John 3:16"
+            ref, codes = self.read(rest)
+            if ref:
+                reply = make_post(self.langs, ref, codes or self.codes)
+                have = {code for code in codes or [] if self.langs.all[code].verses(*ref)}
+                if codes and len(have) < len(codes):
+                    reply += "\n\n<i>My copy doesn't have this verse in the other language, so here's the English.</i>"
+            elif codes and not self.langs.split(rest)[0]:
+                reply = "No verse has come up yet. Try /verse John 3:16 twi"
+            else:
+                reply = "I couldn't find that. Try /verse John 3:16"
+        elif name == "language":
+            codes = self.langs.find(rest) if rest else None
+            if codes:
+                reply = self.set_language(codes)
+            elif rest:
+                reply = "I have " + ", ".join(t.name for t in self.langs.all.values()) + ". You can also say /language both"
+            else:
+                buttons = [{"text": t.name, "callback_data": f"lang:{code}"} for code, t in self.langs.all.items()]
+                buttons = [buttons[k:k + 2] for k in range(0, len(buttons), 2)]
+                if len(self.langs.all) > 1:
+                    buttons.append([{"text": "Both" if len(self.langs.all) == 2 else "All of them", "callback_data": "lang:both"}])
+                return telegram("sendMessage", chat_id=REVIEW, text=f"Now posting in {self.langs.names(self.codes)}. Change it to:",
+                                reply_markup={"inline_keyboard": buttons})
         elif name in ("pause", "resume"):
             self.closing = None
             self.paused = name == "pause"
@@ -422,14 +473,15 @@ class Assistant:
             reply = "No verses posted yet."
         elif name == "post":
             # Only a clear reference, so a loose guess can't go out to everyone.
-            refs = Detector(self.bible).feed(rest)
+            text, codes = self.langs.split(rest)
+            refs = Detector(self.bible).feed(text) if text else [self.last] if codes and self.last else []
             if not refs:
-                reply = "Give me a full reference, like /post John 3:16"
-            elif send_post(self.bible, refs[0]):
+                reply = "Give me a full reference, like /post John 3:16 or /post John 3:16 twi"
+            elif send_post(self.langs, refs[0], codes or self.codes):
                 book, ch, start, end = refs[0]
                 for v in range(start, end + 1):
                     self.detector.posted[book, ch, v] = self.detector.clock()
-                self.project(refs[0])
+                self.project(refs[0], codes)
                 reply = f"✅ Posted {title_of(refs[0])}"
             else:
                 reply = "Couldn't post it. Try again."
@@ -457,11 +509,13 @@ class Assistant:
         telegram("sendMessage", chat_id=chat["id"], text=reply, parse_mode="HTML")
 
     def inline(self, query):
-        refs = look_up(self.bible, self.meaning, query["query"].strip()) if query["query"].strip() else []
+        text, codes = self.langs.split(query["query"])
+        refs = look_up(self.bible, self.meaning, text) if text else []
+        codes = codes or ["english"]
         telegram("answerInlineQuery", inline_query_id=query["id"], cache_time=300, results=[
-            {"type": "article", "id": str(i), "title": title_of(ref),
-             "description": self.bible.verses(*ref)[0][1][:120],
-             "input_message_content": {"message_text": make_post(self.bible, ref), "parse_mode": "HTML"}}
+            {"type": "article", "id": str(i), "title": self.langs.blocks(ref, codes)[0][0],
+             "description": self.langs.blocks(ref, codes)[0][2][0][1][:120],
+             "input_message_content": {"message_text": make_post(self.langs, ref, codes), "parse_mode": "HTML"}}
             for i, ref in enumerate(refs)])
 
     def prepare(self):
@@ -591,6 +645,7 @@ def main():
     for flag in ("chats", "hello", "hello-review", "type", "devices", "dry-run", "exact", "screen", "lan"):
         p.add_argument(f"--{flag}", action="store_true")
     p.add_argument("--file", help="a sermon recording (mp3, m4a, wav, mp4...)")
+    p.add_argument("--language", default="english", help="english, twi or both")
     p.add_argument("--card", metavar="WORDS", help="save a sample card as card.jpg")
     p.add_argument("--sermonette", metavar="REPORT.csv", help="write a sermonette from a report")
     p.add_argument("--save-audio", metavar="FILE.wav", help="keep a recording of what the microphone heard")
@@ -615,8 +670,12 @@ def main():
     if live and not (TOKEN and CHAT):
         sys.exit("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID first.")
     bible = Bible()
+    langs = Languages(bible)
+    codes = langs.find(a.language)
+    if not codes:
+        sys.exit(f"I don't have '{a.language}'. Choose from: {', '.join(langs.all)}, both")
     if a.hello:
-        return print("Sent. Check your channel." if send_post(bible, ("Psalms", 119, 105, 105)) else "Not sent.")
+        return print("Sent. Check your channel." if send_post(langs, ("Psalms", 119, 105, 105), codes) else "Not sent.")
     if a.hello_review and not REVIEW:
         sys.exit("Set TELEGRAM_REVIEW_CHAT_ID first.")
 
@@ -633,12 +692,12 @@ def main():
         from screen import Screen
         port = int(os.getenv("SCREEN_PORT", "8000"))
         turn = os.getenv("SCREEN_TURN", "auto").lower()
-        screen = Screen(bible, float(os.getenv("SCREEN_SECONDS", "60")), CHURCH,
+        screen = Screen(float(os.getenv("SCREEN_SECONDS", "60")), CHURCH,
                         turn if turn in ("auto", "manual") else float(turn),
                         int(os.getenv("SCREEN_LETTERS", "300")))
         screen.serve(port, a.lan)
         webbrowser.open(f"http://localhost:{port}")
-    assistant = Assistant(bible, detector, meaning, screen)
+    assistant = Assistant(langs, detector, meaning, screen, codes)
     outbox = Outbox()
 
     if a.hello_review:
@@ -657,10 +716,10 @@ def main():
     def handle(text):
         refs = detector.feed(text)
         for ref in refs:
-            print(make_post(bible, ref), "\n")
+            print(make_post(langs, ref, assistant.codes), "\n")
             assistant.project(ref)
             if live:
-                outbox.add(send_post, bible, ref)
+                outbox.add(send_post, langs, ref, list(assistant.codes))
             rows.append(("POST", title_of(ref), "", text))
         if refs:
             return

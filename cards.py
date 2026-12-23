@@ -68,6 +68,11 @@ def balance(draw, words, font, width):
     return wrap(draw, words, font, high)
 
 
+def face(text, usual):
+    """The usual font, or one that has the Twi letters when they're needed."""
+    return str(HERE / ("NotoSerif-SemiBold.ttf" if re.search("[ɛɔƐƆʼ]", text) else usual))
+
+
 def make_card(text, byline="", church="THE COMPANY", date=None):
     """Return the finished card as JPEG bytes."""
     from PIL import Image, ImageDraw, ImageFont
@@ -90,7 +95,7 @@ def make_card(text, byline="", church="THE COMPANY", date=None):
     # The statement, as large as fits between the logo and the name.
     area_top, area_bottom, width = 200 + logo.height + 70, 1500, 900
     for size in range(100, 35, -2):
-        font = ImageFont.truetype(str(HERE / "Spectral-SemiBold.ttf"), size)
+        font = ImageFont.truetype(face(text, "Spectral-SemiBold.ttf"), size)
         step = round(size * 1.24)
         lines = balance(draw, text.split(), font, width)
         if len(lines) * step <= area_bottom - area_top and max(draw.textlength(x, font=font) for x in lines) <= width:
@@ -101,13 +106,13 @@ def make_card(text, byline="", church="THE COMPANY", date=None):
         y += step
 
     draw.line([(WIDTH / 2 - 60, 1560), (WIDTH / 2 + 60, 1560)], fill=GOLD, width=3)
-    name = ImageFont.truetype(str(HERE / "Marcellus.ttf"), 54)
+    name = ImageFont.truetype(face(church, "Marcellus.ttf"), 54)
     gap = 8
     x = (WIDTH - sum(draw.textlength(c, font=name) + gap for c in church) + gap) / 2
     for c in church:
         draw.text((x, 1625), c, font=name, fill=GOLD, anchor="lm")
         x += draw.textlength(c, font=name) + gap
-    small = ImageFont.truetype(str(HERE / "Marcellus.ttf"), 34)
+    small = ImageFont.truetype(face(byline, "Marcellus.ttf"), 34)
     date = date or f"{int(time.strftime('%d'))} {time.strftime('%B %Y')}"
     draw.text((WIDTH / 2, 1695), f"{byline}  |  {date}" if byline else date, font=small, fill=SOFT, anchor="mm")
 
