@@ -15,6 +15,7 @@ Add --screen to show the verses on a projector too (works with --dry-run and --t
 Add --lan as well if another computer runs the projector.
 Add --save-audio sermon.wav to keep what the microphone heard, so you can listen back or rerun it with --file.
 Add --language twi (or both) to choose what gets posted. English is the default; /language changes it live.
+Add --comments to post in the comments under a channel post. It waits until you send /here there.
 Add --exact to post only named verses and word-for-word quotes, not verses matched by meaning.
 """
 import argparse
@@ -24,6 +25,7 @@ import json
 import math
 import os
 import queue
+import re
 import sys
 import threading
 import time
@@ -56,9 +58,9 @@ PRIVATE = {"pause": "Stop posting for now", "resume": "Start posting again",
            "next": "Next page on the projector", "back": "Previous page on the projector",
            "clear": "Blank the projector screen",
            "language": "Choose the language I post in",
+           "here": "Send this under a post, and I'll post in its comments",
+           "main": "Go back to posting in the main channel",
            "stop": "Shut me down completely"}
-# Keep Bible references out of this: when the sound is unclear, Whisper can repeat them as if they were said.
-HINT = "A preacher is reading from the King James Bible and explaining the scripture to the church."
 
 
 def telegram(method, wait=15, upload=None, **data):
@@ -105,11 +107,26 @@ def make_post(langs, ref, codes=("english",)):
 sent = []  # (time, name, message id, verse or None) for everything posted since the bot started
 
 
-def send_post(langs, ref, codes=("english",)):
-    message = telegram("sendMessage", chat_id=CHAT, text=make_post(langs, ref, codes), parse_mode="HTML")
+# Where posts go. Empty means nowhere yet: with --comments, until someone sends /here.
+target = {"chat_id": CHAT} if CHAT else {}
+
+
+def publish(method, name, ref=None, **data):
+    """Post something for the church to see, and remember it for /list and /undo."""
+    where = dict(target)
+    if not where:
+        print("  not posted: send /here under the post first")
+        return None
+    message = telegram(method, parse_mode="HTML", **where, **data)
+    if not message:
+        print(f"  NOT POSTED: {name}")
     if message:
-        sent.append((time.strftime("%H:%M"), title_of(ref), message["message_id"], ref))
+        sent.append((time.strftime("%H:%M"), name, (where["chat_id"], message["message_id"]), ref))
     return message
+
+
+def send_post(langs, ref, codes=("english",)):
+    return publish("sendMessage", title_of(ref), ref, text=make_post(langs, ref, codes))
 
 
 def look_up(bible, meaning, text, limit=5):
@@ -208,11 +225,96 @@ class Assistant:
         self.closing = None   # when to shut down if nobody answers the recap
         self.heard = []       # (sentence, how sure Whisper was), for making cards
         self.offers = []      # statements shown on buttons
+        self.posts = {}       # group id -> {channel post's id in that group: its first words}
         self.drafts = {}      # message id -> what to post if approved
 
     @staticmethod
     def is_reviewer(chat):
         return bool(REVIEW) and REVIEW in (str(chat.get("id")), f"@{chat.get('username')}")
+
+    @staticmethod
+    def is_reviewing_person(user):
+        """True if this person is the reviewer, or belongs to the review group."""
+        if not REVIEW or not user or user.get("is_bot"):
+            return False
+        if str(user["id"]) == REVIEW:
+            return True
+        member = REVIEW.startswith(("-", "@")) and telegram("getChatMember", chat_id=REVIEW, user_id=user["id"])
+        return bool(member) and member.get("status") in ("creator", "administrator", "member")
+
+    def notice(self, message):
+        """Remember channel posts seen in a group, from the post itself or from comments on it."""
+        for m in (message, message.get("reply_to_message") or {}):
+            if m.get("is_automatic_forward"):
+                known = self.posts.setdefault(message["chat"]["id"], {})
+                known.pop(m["message_id"], None)  # so the latest one is last
+                words = (m.get("text") or m.get("caption") or "that post").split("\n")[0]
+                known[m["message_id"]] = words[:40]
+
+    def go_to(self, chat_id, root, where, topic=False):
+        """Send posts to a chat from now on, in the comments under root if there is one."""
+        target.clear()
+        target["chat_id"] = chat_id
+        if topic:
+            target["message_thread_id"] = root
+        elif root:  # replying to the channel's post is what puts a message in its comments
+            target["reply_parameters"] = {"message_id": root}
+        self.paused, self.closing = False, None
+        print(f"  reviewer: posting {where}")
+        return f"📍 Now posting {where}. Send /main to go back to the main channel."
+
+    def post_at_link(self, link):
+        """/here with the link of a comment, sent in the review chat."""
+        m = re.search(r"t\.me/(?:c/(\d+)|([A-Za-z]\w{3,}))/(\d+)(?:/\d+)?(?:\?(\S+))?", link)
+        if not m:
+            return "That doesn't look like a message link. In the comments, right-click any comment and choose Copy Message Link."
+        chat = telegram("getChat", chat_id=int(f"-100{m[1]}") if m[1] else f"@{m[2]}")
+        if not chat:
+            return "I can't open that chat. Add me to the group where the comments are, then try again."
+        extra = dict(x.split("=", 1) for x in (m[4] or "").split("&") if "=" in x)
+        chat_id, root = chat["id"], extra.get("thread") or m[3]
+        if chat["type"] == "channel":
+            if "comment" not in extra or not chat.get("linked_chat_id"):
+                return "That's the link of the channel's post. I need the link of one of the comments under it."
+            chat_id, root = chat["linked_chat_id"], extra["comment"]
+        if not str(root).isdigit():
+            return "I couldn't read that link. Try the link of another comment."
+        me = telegram("getChatMember", chat_id=chat_id, user_id=int(TOKEN.split(":")[0])) or {}
+        if me.get("status") not in ("administrator", "creator"):
+            return ("I'm not an admin in the group where the comments are, so Telegram won't let me reply there. "
+                    "Being an admin in the channel isn't enough. Make me an admin in the group, then send the link again.")
+        return self.go_to(chat_id, int(root), "in the comments you linked to")
+
+    def post_here(self, message):
+        """/here, sent in a group or under a channel post: posts go there from now on."""
+        chat = message["chat"]
+        if chat["type"] not in ("group", "supergroup"):
+            text = "Send /here in the comments under the post. Or copy the link of any comment there and send me /here followed by the link."
+        elif not self.is_reviewing_person(message.get("from")):
+            print("  /here ignored: it has to come from the reviewer's own account, not an anonymous admin")
+            text = "I ignored a /here. It has to come from your own account, not as an anonymous admin or the channel."
+        else:
+            known = self.posts.get(chat["id"], {})
+            replied = message.get("reply_to_message") or {}
+            thread = message.get("message_thread_id")
+            if message.get("is_topic_message"):
+                root = thread
+            elif message["text"].split()[1:2] == ["group"]:
+                root = None  # "/here group": the group itself, not a post's comments
+            elif replied.get("is_automatic_forward"):
+                root = replied["message_id"]
+            elif thread in known:
+                root = thread
+            elif known:
+                root = list(known)[-1]  # the post people commented on most recently
+            else:
+                return telegram("sendMessage", chat_id=REVIEW, text=(
+                    "I can't tell which post you mean. Reply to the channel's post in the group with /here, or wait for "
+                    "someone to comment and send it again. To post in the group itself, send /here group"))
+            where = f"in the comments under “{known.get(root, 'that post')}”" if root else f"in {chat.get('title', 'that group')}"
+            text = self.go_to(chat["id"], root, where, message.get("is_topic_message"))
+            telegram("deleteMessage", chat_id=chat["id"], message_id=message["message_id"])  # tidy up the command
+        telegram("sendMessage", chat_id=REVIEW, text=text)
 
     def ask(self, ref, heard):
         book, ch, v = ref
@@ -334,9 +436,7 @@ class Assistant:
         if not draft:
             result = "Already dealt with"
         elif action == "post":
-            message = telegram(draft["method"], chat_id=CHAT, parse_mode="HTML", **draft["data"])
-            if message:
-                sent.append((time.strftime("%H:%M"), draft["name"], message["message_id"], None))
+            message = publish(draft["method"], draft["name"], **draft["data"])
             result = f"✅ Posted. {draft['name']}" if message else "Couldn't post it. Try again."
         else:
             result = f"❌ Skipped. {draft['name']}"
@@ -405,6 +505,10 @@ class Assistant:
         name, _, rest = text[1:].partition(" ")
         name, rest = name.split("@")[0].lower(), rest.strip()
         reviewer = self.is_reviewer(chat)
+        if name == "here" and reviewer and rest and rest != "group":
+            return telegram("sendMessage", chat_id=chat["id"], text=self.post_at_link(rest))
+        if name == "here":
+            return self.post_here(message) if REVIEW else None
         if name in PRIVATE and not reviewer:
             reply = "Only the reviewer can use that."
         elif name in ("start", "help"):
@@ -436,6 +540,15 @@ class Assistant:
                     buttons.append([{"text": "Both" if len(self.langs.all) == 2 else "All of them", "callback_data": "lang:both"}])
                 return telegram("sendMessage", chat_id=REVIEW, text=f"Now posting in {self.langs.names(self.codes)}. Change it to:",
                                 reply_markup={"inline_keyboard": buttons})
+        elif name == "main":
+            if CHAT:
+                target.clear()
+                target["chat_id"] = CHAT
+                reply = "📍 Now posting in the main channel."
+            else:
+                reply = "TELEGRAM_CHAT_ID isn't set, so I don't know the main channel."
+        elif name == "resume" and not target:
+            reply = "Send /here in the comments under the post first, so I know where to post."
         elif name in ("pause", "resume"):
             self.closing = None
             self.paused = name == "pause"
@@ -488,7 +601,7 @@ class Assistant:
         elif name == "undo":
             if not sent:
                 reply = "I haven't posted anything since I started."
-            elif telegram("deleteMessage", chat_id=CHAT, message_id=sent[-1][2]):
+            elif telegram("deleteMessage", chat_id=sent[-1][2][0], message_id=sent[-1][2][1]):
                 _, label, _, ref = sent.pop()
                 if self.screen and ref:
                     self.screen.clear(ref)
@@ -545,6 +658,7 @@ class Assistant:
                     if "callback_query" in u:
                         self.tapped(u["callback_query"])
                     elif "message" in u:
+                        self.notice(u["message"])
                         self.command(u["message"])
                     elif "inline_query" in u:
                         self.inline(u["inline_query"])
@@ -645,6 +759,7 @@ def main():
     for flag in ("chats", "hello", "hello-review", "type", "devices", "dry-run", "exact", "screen", "lan"):
         p.add_argument(f"--{flag}", action="store_true")
     p.add_argument("--file", help="a sermon recording (mp3, m4a, wav, mp4...)")
+    p.add_argument("--comments", action="store_true", help="wait for /here, then post in the comments there")
     p.add_argument("--language", default="english", help="english, twi or both")
     p.add_argument("--card", metavar="WORDS", help="save a sample card as card.jpg")
     p.add_argument("--sermonette", metavar="REPORT.csv", help="write a sermonette from a report")
@@ -667,7 +782,11 @@ def main():
         sys.exit(f"Can't find {a.file}")
 
     live = not (a.type or a.dry_run or a.file)
-    if live and not (TOKEN and CHAT):
+    if a.comments:
+        if live and not (TOKEN and REVIEW):
+            sys.exit("Set TELEGRAM_BOT_TOKEN and TELEGRAM_REVIEW_CHAT_ID first.")
+        target.clear()
+    elif live and not (TOKEN and CHAT):
         sys.exit("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID first.")
     bible = Bible()
     langs = Languages(bible)
@@ -707,7 +826,10 @@ def main():
         print("Sent. Tap a button in Telegram, then press Ctrl+C here.")
         return assistant.watch()
     if live:
+        assistant.paused = not target
         threading.Thread(target=assistant.run, daemon=True).start()
+        if not target:
+            print("Waiting: send /here in the comments under the post, and I'll start listening.")
         if not REVIEW:
             print("No TELEGRAM_REVIEW_CHAT_ID set: near matches will be dropped and /pause, /post, /undo won't work.")
 
@@ -764,7 +886,7 @@ def main():
             stamp = f"{int(at) // 60}:{int(at) % 60:02d}"
             if has_sound and not assistant.paused:
                 parts, _ = model.transcribe(level_up(audio), language="en", beam_size=2, vad_filter=True,
-                                            initial_prompt=HINT, condition_on_previous_text=False)
+                                            condition_on_previous_text=False)
                 # Skip parts that are probably not speech (music, clapping), unless Whisper is sure of the words.
                 parts = [s for s in parts if s.no_speech_prob < 0.6 or s.avg_logprob > -0.5]
                 text = " ".join(s.text.strip() for s in parts)

@@ -98,6 +98,8 @@ These work while the bot is running. Send commands in a private chat with the bo
 | `/help` | Anyone | Lists the commands |
 | `/pause`, `/resume` | Reviewer | Stops and restarts listening |
 | `/post John 3:16` | Reviewer | Posts a verse to the channel now. Add `twi` or `both` for another language. `/post twi` reposts the last verse in Twi. |
+| `/here` | Reviewer | Sent in the comments under a channel post: posts go into those comments from now on |
+| `/main` | Reviewer | Goes back to posting in the main channel |
 | `/language` | Reviewer | Switches the channel and projector between English, Twi and both |
 | `/stop` | Reviewer | Shuts the bot down. Send it twice to confirm. If verses were posted, it offers a sermonette first, or the list of scriptures if it can't write one. Send it a third time to skip that. It can only be started again from the computer. |
 | `/undo` | Reviewer | Deletes the last thing the bot posted |
@@ -123,6 +125,18 @@ Written by [Ollama](https://ollama.com) on your own computer, so it's free and t
 - It uses a lot of the computer's power, so ask for it after the sermon, not during.
 
 To try it on a recording: run `--file`, then `--sermonette "sermon report.csv"`.
+
+### Posting in a post's comments
+
+1. Add the bot to the channel's **discussion group** (channel info, then **Discussion**) and make it an admin there.
+2. Start the bot with `--comments`. It won't listen or post until you tell it where.
+3. Open the comments under the post and send `/here@YourBot` from your own account, not as the channel or an anonymous admin.
+
+If you send `/here` in the group itself, it picks the channel post people commented on most recently. The confirmation names the post, so check it's the right one. `/here group` posts in the group's main chat instead.
+
+**If the bot doesn't react to `/here` in the group,** right-click any comment under the post, choose **Copy Message Link**, and send `/here` followed by that link in your private chat with the bot.
+
+The bot deletes the `/here` message if it's allowed to, and confirms in the review chat. Send `/here` again each time there's a new post, or after restarting the bot.
 
 **Inline mode:** in any chat, type `@yourbot John 3:16` and pick a verse to send. Turn it on once: message @BotFather, send `/setinline`, choose your bot, and send a hint such as `John 3:16`.
 
@@ -150,6 +164,7 @@ The same command adds other languages from eBible.org. Check that the licence al
 | `--sermonette "report.csv"` | Write a sermonette from a `--file` report. Doesn't post. |
 | `--card "Some words"` | Save a sample card as `card.jpg` |
 | `--save-audio sermon.wav` | Keep what the microphone heard, to listen back or rerun with `--file`. Get the preacher's OK first. |
+| `--comments` | Wait for `/here`, then post in the comments there |
 | `--language both` | Start in `english`, `twi` or `both` |
 | `--device 1` | Choose the audio input |
 | `--devices` | List audio inputs |
